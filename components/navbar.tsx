@@ -11,8 +11,10 @@ import {
 } from "@heroicons/react/24/outline";
 import { useCartStore } from "@/store/cart-store";
 import { Button } from "./ui/button";
+import { useSession, signOut } from "next-auth/react";
 
 export const Navebar = () => {
+  const { data: session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { items } = useCartStore();
   const totalItems = items.reduce((total, item) => total + item.quantity, 0);
@@ -56,13 +58,13 @@ export const Navebar = () => {
         </div>
 
         {/* SEARCH BAR (Desktop) */}
-        <div className="hidden md:flex flex-grow items-center h-10 rounded-md overflow-hidden bg-white">
+        <div className="hidden md:flex grow items-center h-10 rounded-md overflow-hidden bg-white">
           <div className="bg-[#f3f3f3] text-gray-700 px-4 h-full flex items-center text-sm border-r border-gray-300 cursor-pointer hover:bg-gray-200">
             All
           </div>
           <input
             type="text"
-            className="flex-grow px-4 text-black focus:outline-none"
+            className="grow px-4 text-black focus:outline-none"
             placeholder="Search Amazon.clone"
           />
           <div className="bg-[#febd69] hover:bg-[#f3a847] p-2 cursor-pointer h-full flex items-center px-4">
@@ -73,15 +75,38 @@ export const Navebar = () => {
         {/* Right Links */}
         <div className="flex items-center gap-1 lg:gap-4 ml-auto">
           {/* Account */}
-          <Link
-            href="/login"
-            className="flex flex-col p-2 border border-transparent hover:border-white rounded-sm"
-          >
-            <span className="text-xs">Hello, sign in</span>
-            <span className="text-sm font-bold flex items-center">
-              Account & Lists
-            </span>
-          </Link>
+          <div className="relative group">
+            <Link
+              href={session ? "#" : "/login"}
+              className="flex flex-col p-2 border border-transparent hover:border-white rounded-sm"
+            >
+              <span className="text-xs">
+                Hello, {session?.user?.name || "sign in"}
+              </span>
+              <span className="text-sm font-bold flex items-center">
+                Account & Lists
+              </span>
+            </Link>
+
+            {session && (
+              <div className="absolute right-0 top-full mt-0 w-48 bg-white text-black hidden group-hover:block transition-all shadow-xl z-50 border border-gray-200 rounded-sm">
+                <div className="p-4 flex flex-col gap-2">
+                  <span className="text-xs font-bold border-b pb-2">
+                    Your Account
+                  </span>
+                  <Link href="/orders" className="text-sm hover:underline">
+                    Your Orders
+                  </Link>
+                  <button
+                    onClick={() => signOut()}
+                    className="text-sm text-left hover:underline text-[#0066c0]"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Orders */}
           <Link
@@ -128,7 +153,7 @@ export const Navebar = () => {
         <div className="flex items-center h-10 rounded-md overflow-hidden bg-white">
           <input
             type="text"
-            className="flex-grow px-4 text-black focus:outline-none"
+            className="grow px-4 text-black focus:outline-none"
             placeholder="Search Amazon.clone"
           />
           <div className="bg-[#febd69] p-2 h-full flex items-center px-4">
@@ -158,8 +183,11 @@ export const Navebar = () => {
         <span className="p-2 border border-transparent hover:border-white rounded-sm cursor-pointer">
           Gift Cards
         </span>
-        <span className="p-2 border border-transparent hover:border-white rounded-sm cursor-pointer">
-          Sell
+        <span
+          className="p-2 border border-transparent hover:border-white rounded-sm cursor-pointer"
+          onClick={() => signOut()}
+        >
+          Sign Out
         </span>
       </div>
 
@@ -169,7 +197,9 @@ export const Navebar = () => {
           <div className="w-4/5 h-full bg-white text-black">
             <div className="bg-[#232f3e] text-white p-4 flex items-center gap-4">
               <UserIcon className="h-6 w-6" />
-              <span className="text-lg font-bold">Hello, sign in</span>
+              <span className="text-lg font-bold">
+                Hello, {session?.user?.name || "sign in"}
+              </span>
               <XMarkIcon
                 className="h-6 w-6 ml-auto cursor-pointer"
                 onClick={closeMobileMenu}
@@ -197,6 +227,19 @@ export const Navebar = () => {
               >
                 Your Orders
               </Link>
+
+              {session && (
+                <button
+                  onClick={() => {
+                    signOut();
+                    closeMobileMenu();
+                  }}
+                  className="block text-lg font-medium text-left w-full"
+                >
+                  Sign Out
+                </button>
+              )}
+
               <div className="border-t pt-4">
                 <span className="text-lg font-bold">Shop by Department</span>
                 <div className="mt-2 space-y-2">

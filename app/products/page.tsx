@@ -1,18 +1,33 @@
 import { ProductList } from "@/components/product-list";
-import { stripe } from "@/lib/stripe";
+import prisma from "@/lib/prisma";
 
-export default async function ProductsPage() {
-  const products = await stripe.products.list({
-    expand: ["data.default_price"],
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+
+  const productsRaw = await prisma.product.findMany({
+    where: category
+      ? {
+          category: {
+            slug: category,
+          },
+        }
+      : {},
   });
 
-  return (
-    <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 text-center mb-10">
-        All Products
-      </h1>
+  const products = productsRaw.map((p) => ({
+    ...p,
+    price: p.price.toString(),
+  }));
 
-      <ProductList products={products.data} />
+  return (
+    <div className="bg-[#f0f2f2] min-h-screen">
+      <div className="max-w-[1500px] mx-auto p-4 lg:p-6">
+        <ProductList products={products} />
+      </div>
     </div>
   );
 }

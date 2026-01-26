@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Stripe from "stripe";
 import { Card, CardContent, CardTitle } from "./ui/card";
 import Link from "next/link";
+import Image from "next/image";
 
 interface props {
   products: Stripe.Product[];
@@ -36,11 +37,12 @@ export const Carousel = ({ products }: props) => {
     <Link href={`/products/${currentProduct.id}`} className="block">
       <Card className="relative overflow-hidden rounded-xl shadow-2xl transition-all duration-300 hover:shadow-indigo-400/50">
         <div className="relative h-96 w-full">
-          <img
+          <Image
             src={currentProduct.images[0]}
             alt={currentProduct.name}
             key={currentProduct.id}
-            className="h-full w-full object-cover animate-fadeIn duration-700"
+            fill
+            className="object-cover animate-fadeIn duration-700"
           />
         </div>
 

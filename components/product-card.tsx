@@ -1,52 +1,67 @@
 import Link from "next/link";
-import Stripe from "stripe";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Button } from "./ui/button";
 import Image from "next/image";
 
-interface props {
-  product: Stripe.Product;
+interface ProductCardProps {
+  product: {
+    id: string;
+    name: string;
+    description: string;
+    price: string | number;
+    image: string;
+    rating: number;
+    numReviews: number;
+  };
 }
 
-export const ProductCard = ({ product }: props) => {
-  const price = product.default_price as Stripe.Price;
-
+export const ProductCard = ({ product }: ProductCardProps) => {
   return (
-    <Link href={`/products/${product.id}`} className="block h-full group">
-      <Card className="h-full flex flex-col rounded-xl shadow-md border border-gray-200 transition-all duration-300 ease-in-out group-hover:border-indigo-500 pt-0">
-        <div className="relative h-72 w-full overflow-hidden rounded-t-xl">
-          <Image
-            src={product.images[0]}
-            alt={product.name}
-            width={400}
-            height={400}
-            className="h-full w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-[1.03]"
-          />
+    <Link
+      href={`/products/${product.id}`}
+      className="block h-full bg-white p-4 group border border-transparent hover:border-gray-200 shadow-sm hover:shadow-md transition-all"
+    >
+      <div className="relative h-64 w-full mb-3 bg-[#f8f8f8] flex items-center justify-center overflow-hidden">
+        <Image
+          src={product.image}
+          alt={product.name}
+          fill
+          className="object-contain p-2 transition-transform group-hover:scale-105"
+        />
+      </div>
+
+      <div className="flex flex-col flex-grow">
+        <h3 className="text-sm font-medium line-clamp-2 mb-1 group-hover:text-[#C7511F]">
+          {product.name}
+        </h3>
+
+        <div className="flex items-center mb-1">
+          <div className="flex text-orange-400 text-sm">
+            {"★".repeat(Math.round(product.rating))}
+            {"☆".repeat(5 - Math.round(product.rating))}
+          </div>
+          <span className="text-xs text-[#007185] ml-1">
+            {product.numReviews}
+          </span>
         </div>
 
-        <CardHeader className="p-4  pb-0 pt-0  flex-grow">
-          <CardTitle className="text-lg font-extrabold text-gray-900 truncate">
-            {product.name}
-          </CardTitle>
-        </CardHeader>
+        <div className="flex items-baseline gap-1 mt-auto">
+          <span className="text-xs font-bold self-start mt-1">$</span>
+          <span className="text-2xl font-bold">
+            {Math.floor(Number(product.price))}
+          </span>
+          <span className="text-xs font-bold leading-none mb-1">
+            {(Number(product.price) % 1).toFixed(2).split(".")[1]}
+          </span>
+        </div>
 
-        <CardContent className="p-4 pb-0 pt-0 flex flex-col">
-          {product.description && (
-            <p className="text-sm text-gray-500 mb-0 line-clamp-2">
-              {product.description}
-            </p>
-          )}
-
-          {price && price.unit_amount && (
-            <p className="text-xl font-bold text-indigo-600 mb-4">
-              ${(price.unit_amount / 100).toFixed(2)}
-            </p>
-          )}
-          <Button className="w-full bg-indigo-600 text-white transition-colors duration-200 hover:bg-indigo-700">
-            View Details
-          </Button>
-        </CardContent>
-      </Card>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="text-[10px] font-bold text-white bg-blue-500 px-1 rounded-sm">
+            Prime
+          </span>
+          <span className="text-xs text-gray-500">
+            Get it as soon as tomorrow
+          </span>
+        </div>
+      </div>
     </Link>
   );
 };

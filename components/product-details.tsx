@@ -1,80 +1,143 @@
 "use client";
-import Stripe from "stripe";
 import Image from "next/image";
 import { Button } from "./ui/button";
 import { useCartStore } from "@/store/cart-store";
 
-interface props {
-  product: Stripe.Product;
+interface ProductDetailsProps {
+  product: {
+    id: string;
+    name: string;
+    description: string;
+    price: string | number;
+    image: string;
+    rating: number;
+    numReviews: number;
+  };
 }
 
-export const ProductDetiles = ({ product }: props) => {
+export const ProductDetails = ({ product }: ProductDetailsProps) => {
   const { items, addItem, removeItem } = useCartStore();
-  const price = product.default_price as Stripe.Price;
   const cartItem = items.find((item) => item.Id === product.id);
   const quantity = cartItem ? cartItem.quantity : 0;
+
   const onAddItem = () => {
     addItem({
       Id: product.id,
       name: product.name,
-      price: price.unit_amount ? price.unit_amount / 100 : 0,
+      price: Number(product.price),
       quantity: 1,
-      imageUrl: product.images[0] || null,
+      imageUrl: product.image,
     });
   };
 
   return (
-    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 p-4 sm:p-6 lg:p-8">
-      <div className="relative w-full overflow-hidden rounded-xl shadow-2xl bg-gray-100">
-        <div className="h-96 w-full">
+    <div className="max-w-[1500px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 bg-white shadow-sm mt-4">
+      {/* Images Column */}
+      <div className="lg:col-span-5 flex justify-center bg-[#f8f8f8] p-10 rounded-sm">
+        <div className="relative w-full aspect-square">
           <Image
-            src={product.images[0]}
+            src={product.image}
             alt={product.name}
-            width={400}
-            height={400}
-            className="h-full w-full object-cover rounded-xl"
+            fill
+            className="object-contain"
           />
         </div>
       </div>
 
-      <div className="space-y-6">
-        <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
+      {/* Info Column */}
+      <div className="lg:col-span-4 space-y-4">
+        <h1 className="text-2xl font-medium text-gray-900 border-b pb-2">
           {product.name}
         </h1>
 
-        {product.description && (
-          <p className="text-lg text-gray-600 leading-relaxed pt-2 border-t border-gray-200">
+        <div className="flex items-center gap-1">
+          <span className="text-sm font-bold text-[#007185]">
+            {product.rating} out of 5 stars
+          </span>
+          <div className="flex text-orange-400 text-xs">
+            {"★".repeat(Math.round(product.rating))}
+            {"☆".repeat(5 - Math.round(product.rating))}
+          </div>
+          <span className="text-sm text-[#007185] ml-1">
+            {product.numReviews} ratings
+          </span>
+        </div>
+
+        <div className="border-b pb-4">
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm font-medium mt-1">$</span>
+            <span className="text-3xl font-medium">
+              {Math.floor(Number(product.price))}
+            </span>
+            <span className="text-sm font-medium">
+              {(Number(product.price) % 1).toFixed(2).split(".")[1]}
+            </span>
+          </div>
+          <p className="text-sm text-gray-500 mt-1">Inclusive of all taxes</p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="font-bold text-sm text-gray-700">About this item</h3>
+          <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-line">
             {product.description}
           </p>
-        )}
+        </div>
+      </div>
 
-        {price && price.unit_amount && (
-          <p className="text-3xl font-bold text-indigo-600 pt-4">
-            ${(price.unit_amount / 100).toFixed(2)}
-          </p>
-        )}
-
-        <div className="flex items-center space-x-4 pt-6">
-          <span className="text-lg font-medium text-gray-700">Quantity:</span>
-
-          <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-            <Button
-              className="h-10 w-10 p-0 rounded-none bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
-              onClick={() => removeItem(product.id)}
-            >
-              -
-            </Button>
-
-            <span className="px-4 py-2 text-lg font-semibold text-gray-900">
-              {quantity}
+      {/* Buy Box Column */}
+      <div className="lg:col-span-3">
+        <div className="border border-gray-300 rounded-lg p-4 space-y-4">
+          <div className="flex items-baseline gap-1">
+            <span className="text-sm font-medium mt-1">$</span>
+            <span className="text-2xl font-medium">
+              {Number(product.price).toFixed(2)}
             </span>
+          </div>
+
+          <div className="text-sm space-y-1">
+            <p className="text-[#007600] font-medium">In Stock</p>
+            <p className="text-gray-600">Ships from Amazon.clone</p>
+            <p className="text-gray-600">Sold by Amazon.clone</p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-2 border rounded-md">
+              <span className="text-sm">Quantity:</span>
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => removeItem(product.id)}
+                  className="text-xl font-bold"
+                >
+                  -
+                </button>
+                <span className="font-bold">{quantity}</span>
+                <button onClick={onAddItem} className="text-xl font-bold">
+                  +
+                </button>
+              </div>
+            </div>
 
             <Button
-              className="h-10 w-10 p-0 rounded-none bg-indigo-600 text-white hover:bg-indigo-700 transition"
               onClick={onAddItem}
+              className="w-full bg-[#ffd814] hover:bg-[#f7ca00] text-black border border-[#fcd200] rounded-full font-normal"
             >
-              +
+              Add to Cart
             </Button>
+
+            <Button className="w-full bg-[#ffa41c] hover:bg-[#fa8914] text-black border border-[#ff8f00] rounded-full font-normal">
+              Buy Now
+            </Button>
+          </div>
+
+          <div className="pt-4 flex items-center gap-2 text-xs text-blue-600">
+            <Image
+              src="/secure-payment.png"
+              alt="Secure"
+              width={16}
+              height={16}
+              className="opacity-50"
+            />
+            <span>Secure transaction</span>
           </div>
         </div>
       </div>

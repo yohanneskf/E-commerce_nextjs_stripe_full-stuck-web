@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   description:
     "A professional e-commerce storefront built with Next.js, Prisma, and Stripe.",
 };
-//kjivji
 export default function RootLayout({
   children,
 }: Readonly<{

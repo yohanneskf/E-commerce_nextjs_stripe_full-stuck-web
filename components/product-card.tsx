@@ -28,7 +28,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         />
       </div>
 
-      <div className="flex flex-col flex-grow">
+      <div className="flex flex-col grow">
         <h3 className="text-sm font-medium line-clamp-2 mb-1 group-hover:text-[#C7511F]">
           {product.name}
         </h3>

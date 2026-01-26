@@ -1,6 +1,16 @@
 import { ProductList } from "@/components/product-list";
 import prisma from "@/lib/prisma";
 
+interface PrismaProduct {
+  id: string;
+  name: string;
+  description: string;
+  price: { toString(): string };
+  image: string;
+  rating: number;
+  numReviews: number;
+}
+
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -18,7 +28,7 @@ export default async function ProductsPage({
       : {},
   });
 
-  const products = productsRaw.map((p) => ({
+  const products = (productsRaw as unknown as PrismaProduct[]).map((p) => ({
     ...p,
     price: p.price.toString(),
   }));

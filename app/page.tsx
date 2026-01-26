@@ -4,6 +4,16 @@ import { CategoryCard as CardComponent } from "@/components/category-card";
 import Link from "next/link";
 import Image from "next/image";
 
+interface PrismaProduct {
+  id: string;
+  name: string;
+  description: string;
+  price: { toString(): string };
+  image: string;
+  rating: number;
+  numReviews: number;
+}
+
 export default async function Home() {
   const categories = await prisma.category.findMany({
     take: 8,
@@ -14,7 +24,9 @@ export default async function Home() {
     take: 10,
   });
 
-  const featuredProducts = featuredProductsRaw.map((p) => ({
+  const featuredProducts = (
+    featuredProductsRaw as unknown as PrismaProduct[]
+  ).map((p) => ({
     ...p,
     price: p.price.toString(),
   }));

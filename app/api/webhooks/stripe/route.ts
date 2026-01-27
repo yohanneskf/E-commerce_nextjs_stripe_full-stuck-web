@@ -34,6 +34,11 @@ export async function POST(req: Request) {
       await prisma.order.create({
         data: {
           userId,
+          stripeSessionId: session.id,
+          customerEmail:
+            session.customer_details?.email ||
+            (session as any).customer_email ||
+            null,
           totalPrice: (session.amount_total || 0) / 100,
           isPaid: true,
           paidAt: new Date(),

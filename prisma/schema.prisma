@@ -58,10 +58,12 @@ model Product {
 }
 
 model Order {
-  id            String      @id @default(cuid())
-  userId        String?
-  user          User?       @relation(fields: [userId], references: [id])
-  totalPrice    Decimal     @db.Decimal(10, 2)
+  id              String      @id @default(cuid())
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id])
+  stripeSessionId String?     @unique
+  customerEmail   String?
+  totalPrice      Decimal     @db.Decimal(10, 2)
   isPaid        Boolean     @default(false)
   paidAt        DateTime?
   isDelivered   Boolean     @default(false)
